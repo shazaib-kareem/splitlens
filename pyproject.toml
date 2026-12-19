@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "splitlens"
+version = "0.1.0"
+description = "Offline split leakage and label checks for image classification datasets"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = ["Pillow>=12.2"]
+[project.scripts]
+splitlens = "splitlens.cli:main"
+[tool.setuptools]
+packages = ["splitlens"]
+[tool.setuptools.package-data]
+splitlens = ["report.html"]
