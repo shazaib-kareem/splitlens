@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="248" viewBox="0 0 1040 248" role="img" aria-labelledby="title desc">
+<title id="title">SplitLens sample audit</title>
+<desc id="desc">Of 55 files, 31 training, 9 validation and 14 test images were readable. The audit found two groups of identical images shared between splits.</desc>
+<rect width="1040" height="248" rx="17" fill="#102139"/>
+<g fill="none" stroke-width="5"><rect x="40" y="44" width="35" height="35" rx="9" stroke="white"/><rect x="54" y="58" width="35" height="35" rx="9" stroke="#5ce0bf"/></g>
+<g font-family="Segoe UI,Arial,sans-serif" fill="white">
+<text x="108" y="85" font-size="49" font-weight="700" letter-spacing="-2">SplitLens</text>
+<text x="40" y="145" font-size="23">Find duplicate images before training.</text>
+<text x="40" y="197" font-size="17" fill="#9fb6ce">Local analysis  /  Python 3.10+  /  MIT</text>
+<rect x="520" y="27" width="488" height="194" fill="#1c3552" rx="14"/>
+<text x="547" y="63" font-weight="bold" font-size="14" letter-spacing="2" fill="#8ce9d2">SAMPLE AUDIT</text>
+<text x="981" y="63" text-anchor="end" font-size="16" fill="#c4d3e3">55 files</text>
+<text x="547" y="103" font-size="24" font-weight="bold">54 readable images</text>
+<g transform="translate(547 121)"><rect width="248" height="12" fill="#5ce0bf"/><rect x="251" width="72" height="12" fill="#a6a2ff"/><rect x="326" width="112" height="12" fill="#f7bb71"/></g>
+<g font-size="16"><text x="547" y="159" fill="#5ce0bf">Train 31</text><text x="798" y="159" fill="#c8c6ff">Val 9</text><text x="873" y="159" fill="#f7bb71">Test 14</text><text x="547" y="198" fill="#dfebf6">2 cross-split duplicate groups</text></g>
+</g></svg>
