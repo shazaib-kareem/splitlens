@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SplitLens · Dataset audit</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#192338;--gray:#647084;--line:#dce2e9;--mint:#007d6b;--red:#b43b2e}
+body{margin:0;color:var(--ink);background:#f4f6f9;font:15px/1.48 'Segoe UI',Arial,sans-serif}
+nav{background:#102139;color:white}
+.wrap{max-width:1216px;margin:auto;padding:0 32px}
+nav .wrap,.row,.brand,.actions,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+nav .wrap{height:68px}
+.brand{font-size:22px;letter-spacing:-.8px;font-weight:700;gap:10px}
+.version{font:12px monospace;color:#adc0d7;margin-left:4px;letter-spacing:0}
+.tag{font-size:13px;color:#c1d3e6;display:flex;align-items:center;gap:8px}
+.dot{background:#65e1c5;width:7px;height:7px;border-radius:50%;display:inline-block}
+header{padding:30px 0 21px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(28px,4vw,39px);letter-spacing:-1.45px;line-height:1.2;overflow-wrap:anywhere}
+h2{font-size:18px;letter-spacing:-.4px}
+h3{font-size:21px;letter-spacing:-.55px;line-height:1.3}
+small,.muted,footer{color:var(--gray);font-size:13px}
+.eyebrow{text-transform:uppercase;font-size:11px;letter-spacing:1.7px;font-weight:700;color:var(--mint);margin-bottom:7px}
+button,select,input{font:inherit;color:inherit;border:1px solid #cdd5df;background:white;border-radius:8px;padding:9px 13px;font-size:14px}
+button,select{cursor:pointer}
+button:hover,select:hover{background:#f0f4fa}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #3485c5}
+.primary{background:#106e60;color:white;border-color:#106e60;font-weight:600}
+.primary:hover{background:#085649}
+.panel{background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 2px 3px #14264203}
+.stats{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;margin-bottom:27px;padding:23px 0}
+.stat{min-width:0;padding:0 20px;border-left:1px solid var(--line)}
+.stat:first-child{border:0}
+.stat b{display:block;font-size:34px;letter-spacing:-1px;line-height:1.35;font-variant-numeric:tabular-nums}
+.stat strong{font-size:14px;font-weight:600}
+.stat:nth-child(2) b,.stat:nth-child(3) b{color:var(--red)}
+.bar{display:flex;height:7px;border-radius:4px;overflow:hidden;gap:2px;margin:7px 0 5px}
+.legend{display:flex;flex-wrap:wrap;gap:11px;font-size:12px;color:#4a586c}
+.legend span:before{content:"";display:inline-block;width:8px;height:8px;background:var(--c);border-radius:2px;margin-right:5px}
+.toolbar{margin:0 0 13px;flex-wrap:wrap}
+.toolbar h2{font-size:21px}
+.actions{gap:8px;flex-wrap:wrap}
+.workspace{display:grid;grid-template-columns:minmax(282px,34%) minmax(0,1fr);align-items:start;gap:18px}
+#list{max-height:530px;overflow:auto}
+.entry{display:block;text-align:left;width:100%;border:0;padding:16px 17px;border-radius:0;border-bottom:1px solid #e8ebef}
+.entry:last-child{border-bottom:0}
+.entry[aria-pressed=true]{background:#e6f6f2;box-shadow:inset 4px 0 0 var(--mint)}
+.entry .muted{min-width:0;display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-top:5px}
+.entry strong{font-weight:600}
+.pill{font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;color:#9a5118;background:#fff2df;white-space:nowrap}
+.critical{color:#ac3725;background:#ffebe6}
+.detail{padding:23px;overflow-wrap:anywhere}
+.detail>.row{margin-bottom:18px}
+.pair{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr))}
+figure{margin:0;border-radius:10px;border:1px solid var(--line);min-width:0;overflow:hidden}
+figure .photo{display:grid;grid-template-rows:minmax(0,1fr);place-items:center;aspect-ratio:1.69;background:#edf1f6;color:#58697e;font-size:13px}
+img{display:block;width:100%;height:100%;object-fit:contain;min-height:0}
+figcaption{padding:12px 14px;overflow-wrap:anywhere;font-size:13px}
+figcaption b{display:block;font-family:Consolas,monospace;margin:6px 0;font-size:13px}
+.split{color:#374385;font-weight:700;text-transform:uppercase;font-size:11px;letter-spacing:1px}
+.advice{margin-top:18px;border-radius:9px;background:#f3f6fa;padding:16px 18px;font-size:14px}
+.advice strong{display:block;margin-bottom:4px}
+#pagination{border-top:1px solid var(--line);padding:10px 15px}
+#pagination[hidden]{display:none}
+#coverage{margin-top:24px;padding:19px 22px;max-height:440px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+th,td{text-align:right;padding:10px;border-bottom:1px solid #e9edf1}
+th:first-child,td:first-child{text-align:left;overflow-wrap:anywhere}
+th{color:#51627a}
+.zero{color:var(--red);font-weight:bold;background:#fff5ef}
+footer{padding:19px 0 34px;flex-wrap:wrap}
+.notice{padding:12px 15px;background:#fff1d8;border-radius:8px;margin-bottom:15px;overflow-wrap:anywhere}
+details{margin-top:14px;font-size:14px;overflow-wrap:anywhere}
+summary{cursor:pointer;font-weight:600;color:var(--mint)}
+.empty{padding:25px}
+@media(max-width:920px){
+.wrap{padding:0 16px}.stats{grid-template-columns:1fr 1fr;gap:19px 0}.stat{padding:0 14px}.stat:nth-child(3){border:0}
+.workspace{grid-template-columns:1fr}#list{max-height:239px}.detail{padding:15px}
+header.row{align-items:start;flex-direction:column}.version{display:none}.actions>*{max-width:100%}
+input{width:160px;flex:1;min-width:100px}.toolbar .actions{width:100%}select{max-width:57%}
+}
+@media print{nav,button,input,select,#queue,.toolbar{display:none}body{background:white}.workspace{display:block}.panel{break-inside:avoid}#coverage{max-height:none}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+<div class="brand"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 36 36" fill="none" stroke-width="3.5"><rect x="4" y="4" width="20" height="20" rx="6" stroke="#fff"/><rect x="12" y="12" width="20" height="20" rx="6" stroke="#59e3c2"/></svg>SplitLens <span class="version" id="version"></span></div>
+<span class="tag"><i class="dot"></i> Offline report</span>
+</div></nav>
+<main class="wrap">
+<noscript>Enable JavaScript locally to review findings, or use review.csv.</noscript>
+<header class="row"><div><div class="eyebrow">Image dataset audit</div><h1 id="name"></h1></div>
+<div class="actions"><button id="print">Print current view</button><button class="primary" id="export">Export findings ↓</button></div></header>
+<div id="notes"></div>
+<section class="panel stats" aria-label="Audit metrics">
+<div class="stat"><strong>Readable images</strong><b id="total"></b><div class="bar" id="bar"></div><div class="legend" id="legend"></div></div>
+<div class="stat"><strong>Split leaks</strong><b id="leaks"></b><small>Exact matches across splits</small></div>
+<div class="stat"><strong>Label conflicts</strong><b id="conflicts"></b><small>Same pixels, different classes</small></div>
+<div class="stat"><strong>Similar pairs</strong><b id="similar"></b><small id="method"></small></div>
+</section>
+<div class="toolbar row"><h2>Review queue <small id="count"></small></h2>
+<div class="actions"><input type="search" id="search" aria-label="Search by class or file" placeholder="Search class or file"><select id="filter" aria-label="Filter by check"><option value="">All checks</option></select></div></div>
+<div class="workspace">
+<section id="queue" class="panel" aria-label="Findings"><div id="list"></div><div class="row" id="pagination" hidden><button id="prev">Previous</button><small id="page"></small><button id="next">Next</button></div></section>
+<section id="detail" class="detail panel" aria-live="polite"></section>
+</div>
+<section class="panel" id="coverage"><div class="row"><h2>Class coverage</h2><small>Readable images only</small></div><table id="classes"></table></section>
+<footer><span id="footer"></span><span>Review copies before changing your dataset.</span></footer>
+</main>
+<script type="application/json" id="data">__AUDIT_JSON__</script>
+<script>
+'use strict';
+const data=JSON.parse(document.getElementById('data').textContent);
+const $=id=>document.getElementById(id);
+const make=(tag,text,cls)=>{
+  const el=document.createElement(tag);
+  if(text!==undefined) el.textContent=text;
+  if(cls) el.className=cls;
+  return el;
+};
+const checks={
+  leak:['Split leakage','These files have identical normalized pixels in different splits. Keep each original and its copies in one split. Rebuild the split before estimating model performance.'],
+  conflict:['Label conflict','The same image appears under different class names. Verify the intended label with the dataset owner before training.'],
+  unreadable:['Unreadable file','Check the original file and its format. Replace a damaged file from a trusted source or exclude it from training.'],
+  empty:['Empty split','Check the directory layout, file types and image errors. This split contains no readable images.'],
+  similar:['Similar images','Compare these candidates manually. If they come from one source, keep them in the same split. A small distance alone cannot prove a match.'],
+  repeat:['Repeated image','These copies share identical normalized pixels in a single split. Check whether intentional repetition is appropriate.'],
+  missing:['Missing class','Check whether the class is intentionally absent. For comparable evaluations, consider stratifying by class while keeping related samples together.']
+};
+const priority=k=>['leak','conflict','unreadable','empty'].includes(k);
+const summary=k=>data.summary[k]||0;
+const total=Object.values(data.counts).reduce((a,b)=>a+b,0);
+$('name').textContent=data.dataset;
+$('version').textContent='v'+data.version;
+$('total').textContent=total.toLocaleString();
+$('leaks').textContent=summary('leak');
+$('conflicts').textContent=summary('conflict');
+$('similar').textContent=data.similarity==='off'?'Off':summary('similar');
+$('method').textContent=data.similarity==='off'?'Exact checks only':'Manual review · dHash ≤ '+data.distance;
+$('footer').textContent=data.items.length+' supported files · '+summary('unreadable')+' unreadable · '+Object.values(data.ignored_files).reduce((a,b)=>a+b,0)+' other files ignored';
+for(const note of data.notes) $('notes').append(make('div',note,'notice'));
+for(const s of data.splits){
+  const color={train:'#087d6d',val:'#7a73cd',test:'#f2ab51'}[s];
+  const segment=make('div');
+  segment.style.background=color;
+  segment.style.width=(100*data.counts[s]/(total||1))+'%';
+  $('bar').append(segment);
+  const key=make('span',s+' '+data.counts[s]);
+  key.style.setProperty('--c',color);
+  $('legend').append(key);
+}
+for(const [k,[title]] of Object.entries(checks)){
+  if(summary(k)) $('filter').add(new Option(title+' ('+summary(k)+')',k));
+}
+const groups=new Map();
+for(const item of data.items){
+  if(item.error) continue;
+  if(!groups.has(item.label)) groups.set(item.label,{});
+  const values=groups.get(item.label);
+  values[item.split]=(values[item.split]||0)+1;
+}
+const head=make('tr');
+for(const title of ['Class',...data.splits,'Total']) head.append(make('th',title));
+$('classes').append(head);
+for(const [key,values] of groups){
+  const row=make('tr');
+  row.append(make('td',key??'Unlabelled'));
+  for(const s of data.splits) row.append(make('td',values[s]||0,values[s]?'':'zero'));
+  row.append(make('td',Object.values(values).reduce((a,b)=>a+b,0)));
+  $('classes').append(row);
+}
+let filtered=[],selected,page=0;
+const pageSize=50;
+const pathText=f=>f.detail||f.ids.map(i=>data.items[i].path).join(' · ');
+function show(f){
+  const box=$('detail');
+  box.replaceChildren();
+  if(!f){
+    box.append(make('h3',data.findings.length?'No matching findings':'No findings in the checks run'));
+    box.append(make('p',data.findings.length?'Clear your search or select another check.':'Check class coverage and source groups before training.','muted'));
+    return;
+  }
+  const header=make('div',undefined,'row');
+  header.append(make('h3',checks[f.kind][0]),make('span',priority(f.kind)?'Critical':'Review','pill '+(priority(f.kind)?'critical':'')));
+  box.append(header);
+  if(f.detail) box.append(make('p',f.detail));
+  const pair=make('div',undefined,'pair');
+  let ids=f.ids.slice(0,2);
+  if(ids.length===2 && ['leak','conflict'].includes(f.kind)){
+    const key=f.kind==='leak'?'split':'label';
+    const first=f.ids.find(i=>data.items[i][key]!==null);
+    const second=f.ids.find(i=>data.items[i][key]!==null && data.items[i][key]!==data.items[first][key]);
+    ids=[first,second];
+  }
+  for(const id of ids){
+    const item=data.items[id],card=make('figure'),caption=make('figcaption');
+    if(!item.error){
+      const frame=make('div',undefined,'photo');
+      if(data.pictures[id]){
+        const img=make('img');
+        img.src='data:image/jpeg;base64,'+data.pictures[id];
+        img.alt=item.path;
+        frame.append(img);
+      }else frame.textContent=data.previews?'Preview unavailable':'Previews disabled';
+      card.append(frame);
+    }
+    caption.append(make('span',item.split,'split'),make('b',item.path));
+    if(!item.error) caption.append(make('small',(item.label??'Unlabelled')+' · '+item.width+' × '+item.height+' px'));
+    card.append(caption);
+    pair.append(card);
+  }
+  box.append(pair);
+  if(f.ids.length>2){
+    const full=make('details');
+    full.append(make('summary','All '+f.ids.length+' matching paths'));
+    for(const id of f.ids) full.append(make('p',data.items[id].path));
+    box.append(full);
+  }
+  if(f.kind==='similar') box.append(make('p','dHash distance '+f.distance+' / 64 · Color error '+f.color_mae+' / 255 · '+(f.cross_split?'Across splits':'Within split'),'muted'));
+  const help=make('div',undefined,'advice');
+  help.append(make('strong','What to check'),make('p',checks[f.kind][1]));
+  box.append(help);
+}
+function listing(){
+  $('list').replaceChildren();
+  const slice=filtered.slice(page*pageSize,(page+1)*pageSize);
+  if(!slice.length) $('list').append(make('div','No entries','empty muted'));
+  for(const f of slice){
+    const btn=make('button',undefined,'entry'),line=make('span',undefined,'row');
+    line.append(make('strong',checks[f.kind][0]),make('span',f.ids.length?f.ids.length+' file'+(f.ids.length===1?'':'s'):f.split,'muted'));
+    btn.append(line,make('span',pathText(f),'muted'));
+    btn.setAttribute('aria-pressed',String(selected===f));
+    btn.onclick=()=>{
+      for(const el of $('list').children) el.setAttribute('aria-pressed','false');
+      btn.setAttribute('aria-pressed','true');
+      selected=f;
+      show(f);
+    };
+    $('list').append(btn);
+  }
+  $('pagination').hidden=filtered.length<=pageSize;
+  $('prev').disabled=page===0;
+  $('next').disabled=(page+1)*pageSize>=filtered.length;
+  $('page').textContent=(page+1)+' / '+Math.ceil(filtered.length/pageSize);
+  $('list').scrollTop=0;
+  show(selected);
+}
+function refresh(){
+  const q=$('search').value.trim().toLowerCase(),kind=$('filter').value;
+  filtered=data.findings.filter(f=>(!kind||kind===f.kind)&&(!q||[f.detail,...f.ids.map(i=>data.items[i].path)].join(' ').toLowerCase().includes(q)));
+  $('count').textContent=filtered.length+' of '+data.findings.length;
+  $('export').disabled=!filtered.length;
+  page=0;
+  selected=filtered[0];
+  listing();
+}
+$('prev').onclick=()=>{page--;selected=filtered[page*pageSize];listing()};
+$('next').onclick=()=>{page++;selected=filtered[page*pageSize];listing()};
+$('filter').onchange=refresh;
+$('search').oninput=refresh;
+$('print').onclick=()=>window.print();
+$('export').onclick=()=>{
+  const records=filtered.map(f=>({...f,files:f.ids.map(i=>data.items[i])}));
+  const blob=new Blob([JSON.stringify(records,null,2)],{type:'application/json'});
+  const link=make('a');
+  link.href=URL.createObjectURL(blob);
+  link.download='splitlens-findings.json';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),5000);
+};
+refresh();
+</script>
+</body>
+</html>
