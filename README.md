@@ -1,5 +1,7 @@
 # SplitLens
 
+[![Tests](https://github.com/shazaib-kareem/splitlens/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/shazaib-kareem/splitlens/actions/workflows/tests.yml) · [Download source](https://github.com/shazaib-kareem/splitlens/archive/refs/heads/main.zip) · [Report a problem](https://github.com/shazaib-kareem/splitlens/issues/new/choose) · [MIT license](LICENSE)
+
 ![SplitLens example audit of 55 files and two cross-split duplicate groups](docs/overview.svg)
 
 **Check image classification datasets for train/test leakage before training.** SplitLens scans local folders and produces a searchable, self-contained report. Review exact matches, likely copies, conflicting labels, unreadable files and class coverage in one place.
@@ -15,7 +17,7 @@ These two files have different names, dimensions and encodings. The sample repor
 
 ## Try the example
 
-Download or clone the project, then extract it before running anything. Open [examples/sample-report.html](examples/sample-report.html) in a browser from your local copy. GitHub's code viewer shows the source. No installation is needed to explore this report.
+[Download the source ZIP](https://github.com/shazaib-kareem/splitlens/archive/refs/heads/main.zip) and extract it, or clone the repository. Open [examples/sample-report.html](examples/sample-report.html) in a browser from your local copy. GitHub's code viewer shows the source. No installation is needed to explore this report.
 
 Select **Similar images** to compare the desert images. Choose **Split leakage** to see the two exact matches across splits. Use **Export findings** to save the filtered results as JSON.
 
@@ -98,6 +100,12 @@ This example deliberately exits with 1 because the fixture contains leaks. Exit 
 - Scanning runs locally without network calls. Reports include paths, class names, pixel digests and optional previews. Keep private reports out of public issues and repositories. See [security notes](SECURITY.md).
 
 ## Development
+
+```sh
+git clone https://github.com/shazaib-kareem/splitlens.git
+cd splitlens
+python -m pip install -e .
+```
 
 Run `python -m unittest discover -s tests -v`. See [how the checks work](docs/methods.md), the [report schema](docs/format.md), [contribution guide](CONTRIBUTING.md) and [change log](CHANGELOG.md).
 
